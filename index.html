@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектура — проектирование домов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f5f0e8;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f0ebe3;
+            --primary: #a8563e;
+            --primary-hover: #944a34;
+            --text-dark: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --text-muted: #8a8a8a;
+            --border: #e0d9cf;
+            --border-light: #ebe5db;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            padding: 16px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(245, 240, 232, 0.95);
+            backdrop-filter: blur(12px);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .header.scrolled {
+            box-shadow: 0 1px 20px rgba(0,0,0,0.06);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-dark);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 400;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav a:hover {
+            color: var(--text-dark);
+        }
+
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav a:hover::after {
+            width: 100%;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header-phone {
+            text-align: right;
+        }
+
+        .header-phone a {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: block;
+        }
+
+        .header-phone span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(168, 86, 62, 0.25);
+        }
+
+        .btn-primary-lg {
+            padding: 16px 36px;
+            font-size: 15px;
+            border-radius: 8px;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 8px;
+        }
+
+        .burger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-dark);
+            transition: all 0.3s;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 120px 0 60px;
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-content {
+            padding-right: 20px;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 52px;
+            font-weight: 500;
+            line-height: 1.15;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+        }
+
+        .hero-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 32px;
+            max-width: 440px;
+        }
+
+        .hero-features {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .hero-feature-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .btn-link:hover {
+            color: var(--text-dark);
+        }
+
+        .btn-link svg {
+            transition: transform 0.3s;
+        }
+
+        .btn-link:hover svg {
+            transform: translateX(4px);
+        }
+
+        .hero-image {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-image-badge {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-image-badge svg {
+            color: var(--primary);
+        }
+
+        /* ===== STATS ===== */
+        .stats {
+            padding: 20px 0 60px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-card);
+        }
+
+        .stat-card {
+            padding: 32px 36px;
+            border-right: 1px solid var(--border-light);
+            transition: background 0.3s;
+        }
+
+        .stat-card:last-child {
+            border-right: none;
+        }
+
+        .stat-card:hover {
+            background: var(--bg-card-alt);
+        }
+
+        .stat-icon {
+            width: 28px;
+            height: 28px;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* ===== SERVICES ===== */
+        .services {
+            padding: 60px 0 80px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .section-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: gap 0.3s;
+        }
+
+        .section-link:hover {
+            gap: 12px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 32px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+            transform-origin: left;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+        }
+
+        .service-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+
+        .service-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .service-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .service-price {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .service-price-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .service-price-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .service-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .service-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== PORTFOLIO ===== */
+        .portfolio {
+            padding: 80px 0;
+            background: var(--bg-card);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .portfolio-item {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            group: true;
+        }
+
+        .portfolio-item img {
+            width: 100%;
+            height: 340px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .portfolio-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(26,26,26,0.7) 0%, transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 28px;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-overlay h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .portfolio-overlay p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .portfolio-overlay .arrow {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            transition: background 0.3s;
+        }
+
+        .portfolio-overlay .arrow:hover {
+            background: var(--primary);
+        }
+
+        /* ===== PROCESS ===== */
+        .process {
+            padding: 80px 0;
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            margin-top: 48px;
+        }
+
+        .process-step {
+            position: relative;
+            padding: 32px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            transition: all 0.3s;
+        }
+
+        .process-step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+        }
+
+        .process-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--border);
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .process-step h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .process-step p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .process-connector {
+            display: none;
+        }
+
+        /* ===== CTA ===== */
+        .cta {
+            padding: 80px 0;
+        }
+
+        .cta-inner {
+            background: var(--text-dark);
+            border-radius: 20px;
+            padding: 64px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-inner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(168,86,62,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .cta-content p {
+            font-size: 15px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+
+        .cta-form {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 36px;
+            backdrop-filter: blur(8px);
+        }
+
+        .cta-form h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(168,86,62,0.3);
+        }
+
+        .form-note {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            padding: 48px 0 32px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-copy {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-dark);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== MOBILE NAV ===== */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(245,240,232,0.98);
+            backdrop-filter: blur(16px);
+            z-index: 99;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-nav.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-nav a {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .mobile-nav a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-close {
+            position: absolute;
+            top: 24px;
+            right: 40px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-dark);
+            font-size: 28px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .hero-content {
+                padding-right: 0;
+                text-align: center;
+            }
+
+            .hero-description {
+                max-width: 100%;
+            }
+
+            .hero-features {
+                justify-content: center;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .hero-image img {
+                height: 380px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card:nth-child(2) {
+                border-right: none;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .process-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cta-inner {
+                grid-template-columns: 1fr;
+                padding: 48px 36px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .nav {
+                display: none;
+            }
+
+            .header-phone {
+                display: none;
+            }
+
+            .burger {
+                display: flex;
+            }
+
+            .mobile-nav {
+                display: flex;
+            }
+
+            .hero {
+                padding: 100px 0 40px;
+            }
+
+            .hero-title {
+                font-size: 34px;
+            }
+
+            .hero-image img {
+                height: 280px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-card {
+                padding: 24px 20px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-item img {
+                height: 260px;
+            }
+
+            .process-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-inner {
+                padding: 36px 24px;
+            }
+
+            .cta-content h2 {
+                font-size: 28px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .hero-features {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="#" class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+                        <path d="M4 18L20 4L36 18" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="8" y="16" width="24" height="18" rx="1" stroke="#1a1a1a" stroke-width="2.5"/>
+                        <rect x="16" y="24" width="8" height="10" rx="0.5" stroke="#1a1a1a" stroke-width="2"/>
+                    </svg>
+                    <div class="logo-text">
+                        <span class="logo-title">Архитектура</span>
+                        <span class="logo-subtitle">проектирование домов</span>
+                    </div>
+                </a>
+
+                <nav class="nav">
+                    <a href="#services">Услуги</a>
+                    <a href="#portfolio">Портфолио</a>
+                    <a href="#process">Обо мне</a>
+                    <a href="#process">Этапы работы</a>
+                    <a href="#contact">Контакты</a>
+                </nav>
+
+                <div class="header-right">
+                    <div class="header-phone">
+                        <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+                        <span>Пн–Вс 10:00–20:00</span>
+                    </div>
+                    <a href="#contact" class="btn-primary">Обсудить проект</a>
+                    <button class="burger" id="burgerBtn" aria-label="Меню">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-close" id="mobileClose">✕</button>
+        <a href="#services" class="mobile-link">Услуги</a>
+        <a href="#portfolio" class="mobile-link">Портфолио</a>
+        <a href="#process" class="mobile-link">Обо мне</a>
+        <a href="#process" class="mobile-link">Этапы работы</a>
+        <a href="#contact" class="mobile-link">Контакты</a>
+        <a href="#contact" class="btn-primary btn-primary-lg">Обсудить проект</a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-inner">
+                <div class="hero-content fade-up">
+                    <h1 class="hero-title">Архитектурное проектирование домов для комфортной жизни</h1>
+                    <p class="hero-description">Продуманные планировки, эстетика и надёжные решения для вашего будущего дома.</p>
+                    <div class="hero-features">
+                        <div class="hero-feature">
+                            <svg class="hero-feature-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M10 2L18 8V16C18 17.1 17.1 18 16 18H4C2.9 18 2 17.1 2 16V8L10 2Z"/>
+                                <path d="M6 18V10H14V18"/>
+                            </svg>
+                            Индивидуальный подход
+                        </div>
+                        <div class="hero-feature">
+                            <svg class="hero-feature-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M4 16L8 6L12 10L16 4"/>
+                                <path d="M12 4H16V8"/>
+                            </svg>
+                            Оптимизация бюджета
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="#contact" class="btn-primary btn-primary-lg">Обсудить проект</a>
+                        <a href="#portfolio" class="btn-link">
+                            Смотреть проекты
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M3 8H13M13 8L9 4M13 8L9 12"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-image fade-up" style="transition-delay: 0.15s;">
+                    <img src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/1c3538131-60d1-4a4d-8acf-059c6d833cd9.png" alt="Современный архитектурный дом">
+                    <div class="hero-image-badge">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M8 1L10 6H15L11 9L12.5 14L8 11L3.5 14L5 9L1 6H6L8 1Z"/>
+                        </svg>
+                        90+ реализованных проектов
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid fade-up">
+                <div class="stat-card">
+                    <svg class="stat-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 16L14 6L24 16"/>
+                        <rect x="7" y="13" width="14" height="10" rx="1"/>
+                        <rect x="12" y="18" width="4" height="5"/>
+                    </svg>
+                    <div class="stat-value">90+</div>
+                    <div class="stat-label">реализованных проектов</div>
+                </div>
+                <div class="stat-card">
+                    <svg class="stat-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="14" cy="9" r="4"/>
+                        <path d="M6 23C6 18 9 16 14 16C19 16 22 18 22 23"/>
+                        <path d="M18 8L20 6L22 8"/>
+                    </svg>
+                    <div class="stat-value">7 лет</div>
+                    <div class="stat-label">опыта в проектировании</div>
+                </div>
+                <div class="stat-card">
+                    <svg class="stat-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="4" y="5" width="20" height="18" rx="2"/>
+                        <path d="M4 10H24"/>
+                        <path d="M9 5V2"/>
+                        <path d="M19 5V2"/>
+                        <path d="M9 15H13"/>
+                        <path d="M15 15H19"/>
+                        <path d="M9 19H13"/>
+                    </svg>
+                    <div class="stat-value">30–45 дней</div>
+                    <div class="stat-label">средний срок проектирования</div>
+                </div>
+                <div class="stat-card">
+                    <svg class="stat-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 4L4 9V19L14 24L24 19V9L14 4Z"/>
+                        <path d="M14 24V14"/>
+                        <path d="M4 9L14 14"/>
+                        <path d="M24 9L14 14"/>
+                    </svg>
+                    <div class="stat-value">Гарантия</div>
+                    <div class="stat-label">на проектные решения</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header fade-up">
+                <h2 class="section-title">Услуги</h2>
+                <a href="#contact" class="section-link">
+                    Все услуги
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="services-grid">
+                <div class="service-card fade-up">
+                    <img class="service-image" src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/1f84405a6-b6fd-488d-bba6-1c9ca24e8222.png" alt="Типовые проекты домов">
+                    <h3 class="service-title">Типовые проекты</h3>
+                    <p class="service-desc">Готовые решения для быстрого старта строительства. Проверенные планировки и оптимальные решения.</p>
+                    <div class="service-price">
+                        <span class="service-price-label">от</span>
+                        <span class="service-price-value">45 000 ₽</span>
+                    </div>
+                    <button class="service-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+                        Подробнее
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 7H12M12 7L8 3M12 7L8 11"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="service-card fade-up" style="transition-delay: 0.1s;">
+                    <img class="service-image" src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/1a1b084de-e8eb-4863-b15d-65e62bc3a63c.png" alt="Индивидуальное проектирование">
+                    <h3 class="service-title">Индивидуальное проектирование</h3>
+                    <p class="service-desc">Уникальный проект, созданный под ваши пожелания, участок и бюджет. Полная проработка до мелочей.</p>
+                    <div class="service-price">
+                        <span class="service-price-label">от</span>
+                        <span class="service-price-value">120 000 ₽</span>
+                    </div>
+                    <button class="service-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+                        Подробнее
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 7H12M12 7L8 3M12 7L8 11"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="service-card fade-up" style="transition-delay: 0.2s;">
+                    <img class="service-image" src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/13ea1e867-7751-446c-bb37-10d3750de942.png" alt="Консультация архитектора">
+                    <h3 class="service-title">Консультация</h3>
+                    <p class="service-desc">Экспертная оценка участка, рекомендации по планировке и стилю. Помощь на каждом этапе.</p>
+                    <div class="service-price">
+                        <span class="service-price-label">от</span>
+                        <span class="service-price-value">5 000 ₽</span>
+                    </div>
+                    <button class="service-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+                        Подробнее
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 7H12M12 7L8 3M12 7L8 11"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section class="portfolio" id="portfolio">
+        <div class="container">
+            <div class="section-header fade-up">
+                <h2 class="section-title">Наши проекты</h2>
+                <a href="#" class="section-link">
+                    Все работы
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 8H13M13 8L9 4M13 8L9 12"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item fade-up">
+                    <img src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/1c3538131-60d1-4a4d-8acf-059c6d833cd9.png" alt="Дом в лесу">
+                    <div class="portfolio-overlay">
+                        <div class="arrow">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.5">
+                                <path d="M5 13L13 5M13 5H7M13 5V11"/>
+                            </svg>
+                        </div>
+                        <h3>Дом в сосновом лесу</h3>
+                        <p>180 м² • Современный стиль</p>
+                    </div>
+                </div>
+                <div class="portfolio-item fade-up" style="transition-delay: 0.1s;">
+                    <img src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/1f84405a6-b6fd-488d-bba6-1c9ca24e8222.png" alt="Городской дом">
+                    <div class="portfolio-overlay">
+                        <div class="arrow">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.5">
+                                <path d="M5 13L13 5M13 5H7M13 5V11"/>
+                            </svg>
+                        </div>
+                        <h3>Городская резиденция</h3>
+                        <p>240 м² • Минимализм</p>
+                    </div>
+                </div>
+                <div class="portfolio-item fade-up" style="transition-delay: 0.2s;">
+                    <img src="https://image.qwenlm.ai/public_source/e1226da8-7dac-4a0a-a601-f8708526740a/13ea1e867-7751-446c-bb37-10d3750de942.png" alt="Вилла с бассейном">
+                    <div class="portfolio-overlay">
+                        <div class="arrow">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.5">
+                                <path d="M5 13L13 5M13 5H7M13 5V11"/>
+                            </svg>
+                        </div>
+                        <h3>Вилла у озера</h3>
+                        <p>320 м² • Люкс</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process" id="process">
+        <div class="container">
+            <div class="section-header fade-up">
+                <h2 class="section-title">Этапы работы</h2>
+            </div>
+            <div class="process-grid">
+                <div class="process-step fade-up">
+                    <div class="process-number">01</div>
+                    <h3>Знакомство</h3>
+                    <p>Обсуждаем ваши пожелания, бюджет, особенности участка. Составляем техническое задание.</p>
+                </div>
+                <div class="process-step fade-up" style="transition-delay: 0.1s;">
+                    <div class="process-number">02</div>
+                    <h3>Эскизный проект</h3>
+                    <p>Разрабатываем концепцию, планировки и внешний вид. Согласовываем с вами каждую деталь.</p>
+                </div>
+                <div class="process-step fade-up" style="transition-delay: 0.2s;">
+                    <div class="process-number">03</div>
+                    <h3>Рабочая документация</h3>
+                    <p>Создаём полный комплект чертежей для строительства. Все узлы, спецификации и расчёты.</p>
+                </div>
+                <div class="process-step fade-up" style="transition-delay: 0.3s;">
+                    <div class="process-number">04</div>
+                    <h3>Авторский надзор</h3>
+                    <p>Контролируем строительство, вносим коррективы при необходимости. Доводим проект до результата.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="contact">
+        <div class="container">
+            <div class="cta-inner fade-up">
+                <div class="cta-content">
+                    <h2>Готовы обсудить ваш проект?</h2>
+                    <p>Оставьте заявку, и мы свяжемся с вами в течение часа. Бесплатная первичная консультация и оценка стоимости проекта.</p>
+                    <div style="display:flex; gap:32px; margin-top:12px;">
+                        <div>
+                            <div style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:4px;">Телефон</div>
+                            <a href="tel:+79991234567" style="color:#fff; text-decoration:none; font-size:16px; font-weight:500;">+7 (999) 123-45-67</a>
+                        </div>
+                        <div>
+                            <div style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:4px;">Email</div>
+                            <a href="mailto:info@archproekt.ru" style="color:#fff; text-decoration:none; font-size:16px; font-weight:500;">info@archproekt.ru</a>
+                        </div>
+                    </div>
+                </div>
+                <form class="cta-form" id="ctaForm">
+                    <h3>Оставить заявку</h3>
+                    <div class="form-group">
+                        <input type="text" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" placeholder="Телефон" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Расскажите о вашем проекте"></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Отправить заявку</button>
+                    <div class="form-note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности</div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-copy">© 2026 Архитектура. Все права защищены.</div>
+                <div class="footer-links">
+                    <a href="#">Политика конфиденциальности</a>
+                    <a href="#">Telegram</a>
+                    <a href="#">WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile navigation
+        const burgerBtn = document.getElementById('burgerBtn');
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileClose = document.getElementById('mobileClose');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        burgerBtn.addEventListener('click', () => {
+            mobileNav.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        mobileClose.addEventListener('click', () => {
+            mobileNav.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileNav.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Fade-up animations on scroll
+        const fadeElements = document.querySelectorAll('.fade-up');
+
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -40px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        fadeElements.forEach(el => observer.observe(el));
+
+        // Form submission
+        const ctaForm = document.getElementById('ctaForm');
+        ctaForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = ctaForm.querySelector('.form-submit');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Заявка отправлена!';
+            btn.style.background = '#2d8a4e';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+                ctaForm.reset();
+            }, 3000);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    e.preventDefault();
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
